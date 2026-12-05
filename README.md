@@ -1,65 +1,72 @@
-# Prueba técnica: portal de tiendas
+# Portal de Tiendas – La Poción
 
-Vacante: Analista de Desarrollo e IA, La Poción.
+MVP del portal público de tiendas: mapa interactivo + lista filtrable por ciudad.
 
-Gracias por llegar hasta aquí. Esta prueba se parece mucho al trabajo real del área: te damos un problema pequeño, tú decides cómo resolverlo y nos entregas algo que funcione.
+## Cómo correrlo
 
-## El contexto
+No necesita servidor ni instalación de dependencias.
 
-La Poción tiene una intranet propia donde viven los procesos de la compañía: solicitudes entre áreas, compras, tableros, capacitación. Está hecha en Django con PostgreSQL y crece por módulos. Casi todo el desarrollo del área se hace con IA; nuestro trabajo es dirigirla y revisar lo que entrega.
+**Opción A — abrir directo (más simple)**
 
-Queremos un módulo nuevo: un portal público de tiendas, para que una clienta encuentre dónde comprar La Poción cerca de ella y sepa cómo llegar.
+```bash
+# Doble clic en index.html
+# o desde terminal:
+start index.html          # Windows
+open index.html           # macOS
+xdg-open index.html       # Linux
+```
 
-## Lo que tienes que entregar
+**Opción B — servidor local (recomendado para desarrollo)**
 
-Un MVP que corra en `localhost`. Si prefieres desplegarlo, puedes usar la capa gratuita de Vercel, pero no es obligatorio ni suma puntos.
+```bash
+# Python 3
+python -m http.server 8000
+# luego abrir http://localhost:8000
+```
 
-El portal debe:
+```bash
+# Node (si tienes npx)
+npx serve .
+```
 
-1. Leer las tiendas del archivo `datos/tiendas.xlsx` de este repositorio.
-2. Mostrar las tiendas en una página que se pueda usar bien desde el celular.
-3. Tener un filtro por ciudad, desplegable o con autocompletar, que solo ofrezca las ciudades que tienen tiendas para mostrar.
-4. Tener en cada tienda una acción de "Cómo llegar" que abra la navegación hasta allá.
+```bash
+# VS Code: instala la extensión "Live Server" y haz clic en "Go Live"
+```
 
-## Las reglas
+## Estructura
 
-- **La marca.** Usa la paleta de `marca/colores.md` y respeta el papel de cada color. Fondo blanco.
-- **Que no parezca una plantilla.** Queremos ver criterio de diseño propio, no la página genérica que entrega una IA sin dirección.
-- **Los datos vienen como vienen.** Las tiendas del Excel son ficticias, pero el archivo trae las imperfecciones de una exportación de verdad. Decide qué hacer con ellas y déjalo escrito.
-- **Sin servicios de pago.** Nada que exija tarjeta de crédito.
-- **Seguridad.** Trátalo como algo que va a quedar público en internet.
-- **Stack libre.** Usa lo que quieras, pero explícanos cómo se integraría después a una intranet en Django.
-- **Usa IA.** Toda la que quieras y la herramienta que prefieras. Lo que evaluamos es cómo la diriges y cómo revisas lo que te entrega.
+```
+├── index.html          Página principal
+├── css/
+│   └── style.css       Estilos (paleta marca/colores.md)
+├── js/
+│   └── app.js          Lógica: mapa, filtros, tarjetas
+├── datos/
+│   ├── tiendas.xlsx    Fuente original
+│   └── tiendas.js      Datos exportados (hoja tiendas_corregido, solo activas)
+├── marca/
+│   └── colores.md      Paleta de marca
+├── DECISIONES.md       Criterios, datos, escala e integración con Django
+└── README.md
+```
 
-## Cómo se entrega
+## Dependencias externas
 
-Un repositorio en GitHub, tuyo, con:
+| Librería | Versión | Origen | Costo |
+|---|---|---|---|
+| Leaflet | 1.9.4 | CDN unpkg | Gratuito |
+| OpenStreetMap | — | Tiles vía Leaflet | Gratuito |
 
-- El código y un `README.md` con los pasos para correrlo desde cero.
-- Un archivo `DECISIONES.md`, de una página máximo, que responda:
-  - Qué decidiste y por qué.
-  - Qué dejaste por fuera y por qué.
-  - Qué hiciste con los datos que venían mal.
-  - Qué cambiaría si mañana fueran 2.000 tiendas en cuatro países.
-- Las instrucciones que le diste a la IA: tu archivo de reglas (`CLAUDE.md`, `AGENTS.md` o el que uses) y los prompts principales.
-- El historial de commits tal como quedó. No lo aplastes en un solo commit.
+No se requiere tarjeta de crédito ni registro en ningún servicio.
 
-Envía el enlace del repositorio a wcastro@lapocion.com.
+## Funcionalidades
 
-## Tiempos
+- **Filtro por ciudad**: desplegable que muestra solo las ciudades con tiendas activas.
+- **Mapa interactivo**: marcadores en rosa (tiendas con coordenadas verificadas) o teal (coordenadas aproximadas). Al hacer clic en un marcador se resalta la tarjeta correspondiente.
+- **Sincronización lista ↔ mapa**: seleccionar una tarjeta centra el mapa y abre el popup; seleccionar un marcador resalta la tarjeta y hace scroll hasta ella.
+- **"Cómo llegar"**: abre Google Maps con ruta hasta la tienda. Para T007 (sin coordenadas en la fuente) usa la dirección textual.
+- **Responsive**: en móvil se muestra en vista de pestañas (Mapa / Lista).
 
-- **Dedicación esperada:** unas 4 horas. No buscamos que esté completo, buscamos ver cómo priorizas.
-- **Entrega:** sábado 5 de diciembre, 12:00 del mediodía. Lo que se suba después no cuenta.
-- **Presentación:** lunes 7 de diciembre. Tendrás 10 minutos para mostrarlo funcionando y contarnos tus decisiones.
+## Notas de datos
 
-## Qué miramos
-
-| Criterio | Peso |
-|---|---|
-| Funciona y se puede correr siguiendo tu README | 25 % |
-| Criterio: decisiones, prioridades y manejo de los datos | 25 % |
-| Diseño y uso de la marca | 20 % |
-| Seguridad | 15 % |
-| Cómo dirigiste y revisaste a la IA | 15 % |
-
-Si algo del enunciado no está claro, toma la decisión que te parezca más sensata y escríbela en `DECISIONES.md`. Eso también es parte de la prueba.
+Ver [`DECISIONES.md`](DECISIONES.md) para el detalle de imperfecciones encontradas en el Excel y las decisiones tomadas.

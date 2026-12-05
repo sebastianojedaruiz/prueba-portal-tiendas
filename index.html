@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Encuentra tu tienda La Poción más cercana y descubre cómo llegar.">
+  <title>Dónde comprar – La Poción</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-logo" aria-label="La Poción">La Poción</span>
+        <span class="brand-sep" aria-hidden="true">|</span>
+        <span class="brand-section">Encuentra tu tienda</span>
+      </div>
+      <div class="header-right">
+        <span class="store-tally">
+          <span id="store-count">9</span> tiendas activas
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== BARRA DE FILTROS ===== -->
+  <div class="toolbar" role="search" aria-label="Filtros">
+    <div class="toolbar-inner">
+      <div class="filter-wrap">
+        <label class="filter-label" for="city-select">Ciudad</label>
+        <div class="select-wrap">
+          <select id="city-select" aria-label="Filtrar tiendas por ciudad">
+            <option value="">Todas las ciudades</option>
+          </select>
+          <svg class="select-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5 7l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <button class="btn-reset" id="reset-btn" type="button">
+        Ver todas
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== TABS MÓVIL ===== -->
+  <div class="mobile-tabs" role="tablist" aria-label="Cambiar vista">
+    <button class="tab-btn active"
+            id="tab-mapa"
+            role="tab"
+            aria-selected="true"
+            aria-controls="map-pane"
+            data-panel="map-pane">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="15" height="15" aria-hidden="true">
+        <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+      </svg>
+      Mapa
+    </button>
+    <button class="tab-btn"
+            id="tab-lista"
+            role="tab"
+            aria-selected="false"
+            aria-controls="list-pane"
+            data-panel="list-pane">
+      <svg viewBox="0 0 20 20" fill="currentColor" width="15" height="15" aria-hidden="true">
+        <path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 5a1 1 0 011-1h6a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/>
+      </svg>
+      Lista&nbsp;<span class="tab-count">(<span id="mobile-count">9</span>)</span>
+    </button>
+  </div>
+
+  <!-- ===== CONTENIDO PRINCIPAL ===== -->
+  <main class="main-layout" id="main-layout">
+
+    <!-- Mapa -->
+    <section class="map-pane" id="map-pane" aria-label="Mapa de tiendas">
+      <div id="map"></div>
+    </section>
+
+    <!-- Lista de tiendas -->
+    <section class="list-pane" id="list-pane" aria-label="Lista de tiendas">
+      <div class="list-header">
+        <span class="list-title">Tiendas disponibles</span>
+        <span class="list-count"><span id="list-count">9</span> resultados</span>
+      </div>
+
+      <ul class="store-list" id="store-list" role="list">
+        <!-- Tarjetas generadas por app.js -->
+      </ul>
+
+      <div class="list-empty" id="list-empty" hidden aria-live="polite">
+        <svg viewBox="0 0 48 48" fill="none" width="44" height="44" aria-hidden="true">
+          <circle cx="24" cy="24" r="22" stroke="#1DCAD3" stroke-width="2"/>
+          <path d="M24 14v10M24 34h.01" stroke="#1DCAD3" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <p>No hay tiendas activas en esta ciudad.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script src="datos/tiendas.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
