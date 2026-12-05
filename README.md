@@ -2,21 +2,14 @@
 
 MVP del portal público de tiendas: mapa interactivo + lista filtrable por ciudad.
 
+## Vista previa de la App
+
+![App](datos/Imagen.png)
+
 ## Cómo correrlo
 
-No necesita servidor ni instalación de dependencias.
 
-**Opción A — abrir directo (más simple)**
-
-```bash
-# Doble clic en index.html
-# o desde terminal:
-start index.html          # Windows
-open index.html           # macOS
-xdg-open index.html       # Linux
-```
-
-**Opción B — servidor local (recomendado para desarrollo)**
+**Opción A — servidor local (recomendado para desarrollo)**
 
 ```bash
 # Python 3
