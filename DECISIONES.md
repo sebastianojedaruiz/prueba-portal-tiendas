@@ -1,65 +1,44 @@
-# DECISIONES.md
+# Decisiones
 
 ## Qué decidí y por qué
 
-**Stack: HTML + CSS + JavaScript + Leaflet.js**  
-Para 11 tiendas estáticas no hay necesidad de servidor ni base de datos. Un archivo `index.html` que se abre directo en el navegador es lo más simple de correr, revisar y entregar. Leaflet con tiles de OpenStreetMap es gratuito, no requiere tarjeta y tiene licencia compatible con uso comercial.
+- **HTML, CSS y JavaScript sin servidor.** Son 9 tiendas activas; una base de datos o un backend sería sobreingeniería. Se abre con doble clic y se revisa rápido. La integración a Django está en el [README](README.md#cómo-se-integraría-a-la-intranet-django).
+- **Mapa con Leaflet y OpenStreetMap.** Gratuito, sin tarjeta ni clave de API.
+- **Datos como `datos/tiendas.js`, no JSON con `fetch`.** Con `file://` el navegador bloquea `fetch` por CORS; así corre sin servidor.
+- **"Cómo llegar" con el enlace de Google Maps (`/maps/dir/?api=1`).** No necesita clave ni cuenta, y en el celular abre la app de navegación.
+- **Primero el celular:** en pantallas angostas el mapa y la lista van en pestañas, para que el mapa no ocupe toda la pantalla.
+- **Filtro solo por ciudad**, armado desde los datos: nunca ofrece una ciudad sin tiendas para mostrar.
+- **Seguridad pensada para un sitio público.** Todo texto del Excel pasa por `esc()` antes de entrar a `innerHTML`, y los enlaces externos llevan `rel="noopener noreferrer"`.
 
-**Datos en un archivo `.js` en lugar de `.json` vía fetch**  
-Cargar JSON con `fetch` falla cuando el archivo se abre desde el sistema de archivos (`file://`) por restricciones CORS del navegador. Exportar los datos como `const TIENDAS = [...]` evita esa fricción y permite correr el portal sin servidor local.
+## Qué dejé por fuera y por qué
 
-**Filtro solo por ciudad**  
-El enunciado pide filtro por ciudad. No agregué búsqueda por barrio ni geolocalización porque no estaban en los requerimientos y añadirlas sin revisar la UX real habría sido sobre-ingeniería a ciegas.
-
-**Tiendas cerradas: excluidas completamente**  
-T009 (Barranquilla) y T012 (Pereira) tienen estado `Cerrada`. No aparecen en la lista, en el filtro de ciudades ni en el mapa. Mostrarlas como "cerradas" solo genera confusión en un portal público cuyo propósito es indicar dónde comprar.
-
----
-
-## Qué dejé por fuera
-
-- **Geolocalización del usuario**: calcular distancia y ordenar resultados por cercanía sería el siguiente paso natural. Se omitió porque requiere HTTPS en producción y el enunciado no lo pedía.
-- **Fotos de tienda**: el Excel no las trae; no tiene sentido inventarlas.
-- **Búsqueda por texto libre**: con 11 tiendas el filtro por ciudad es suficiente.
-- **Backend / API**: innecesario en este MVP. Ver sección de escala.
-
----
+- **Geolocalización y orden por cercanía:** requiere HTTPS y permisos, y no se pedía.
+- **Búsqueda por texto, fotos y backend:** con 9 tiendas no aportan; el Excel no trae fotos.
+- **Tiendas cerradas:** no se muestran. En un portal de "dónde comprar" solo confunden.
+- **Pruebas automáticas, CSP y verificación de integridad (SRI) de Leaflet:** pendientes. Detalle en el README.
 
 ## Qué hice con los datos que venían mal
 
+Limpié con Power Query en la hoja `tiendas_corregido`; la hoja `tiendas` conserva el original.
+
 | Problema | Decisión |
 |---|---|
-| **Caracteres especiales** en la hoja original (`tiendas`): PowerShell y el driver xlsx mostraban `S?b`, `Bogot?` | Usé la hoja **`tiendas_corregido`** que ya incluía los datos limpios exportados con Power Query. Los caracteres están en Unicode correcto. |
-| **T007 sin coordenadas** (`latitud: null`, `longitud: null`) | Asigné coordenadas aproximadas del barrio Laureles en Medellín (`6.2487, -75.5939`) y las marqué con `coordsAprox: true`. El marcador en el mapa muestra un color distinto (teal) y el popup advierte que la ubicación es aproximada. El botón "Cómo llegar" usa la dirección textual en lugar de las coordenadas para que la ruta sea correcta. |
-| **T009 y T012 con estado `Cerrada`** | Excluidas del portal (ver arriba). |
-| **ID T011 faltante** (el dataset va T010 → T012) | Se asume que el registro no existe o fue eliminado antes de la exportación. Se ignora sin acción. |
-| **Campo `observaciones` nulo** en varias tiendas | Se omite en la tarjeta cuando es nulo. No se muestra celda vacía. |
+| **T011** duplicaba a T001 (mismo local y coordenadas, nombre en mayúsculas, dirección escrita distinto) | Eliminada; queda T001 |
+| **T010** traía `<script>alert('hola')</script>` en observaciones | Se quitó del dato. Además `esc()` lo neutralizaría aunque volviera a llegar |
+| **T003** con ciudad "Santiago de Cali" y **T005** con "Bogota" sin tilde | Unificadas a "Cali" y "Bogotá"; si no, el filtro mostraría ciudades repetidas |
+| Teléfonos en 5 formatos (`(602) 5550102`, `3105550103`, `+57 601 5550105`...) | Unificados a "602 555 0102" |
+| **T007** sin latitud ni longitud | Coordenadas aproximadas del barrio Laureles, marcadas en mapa y tarjeta. La ruta usa la dirección, no esas coordenadas. **Las coordenadas son una estimación mía, no un geocodificado verificado** |
+| **T009 y T012** con estado `Cerrada` | Excluidas del portal, del mapa y del filtro |
+| `observaciones` vacía | La tarjeta no muestra el campo |
 
----
+Limitación: `tiendas.js` Le pedi a la IA que lo transcribíera desde la hoja corregida; no hay script que lo regenere. Si el Excel cambia, hay que repetir el paso.
 
 ## Qué cambiaría con 2.000 tiendas en cuatro países
 
-1. **Backend Django**: modelo `Tienda` con `PointField` (PostGIS), API REST con Django REST Framework. El portal consume el endpoint `/api/tiendas/?ciudad=Bogotá&pais=CO`.
-2. **Búsqueda espacial**: filtrar por radio (`ST_DWithin`) para "tiendas cerca de mí".
-3. **Paginación + clustering**: el mapa agrupa marcadores por zona (Leaflet.markercluster) y la lista pagina de 20 en 20.
-4. **Caché**: Redis o `django-cachalot` para las queries más frecuentes.
-5. **Administración de datos**: Django Admin o un import command que lea el Excel y actualice la tabla sin intervención de desarrollo.
-6. **CDN de tiles**: posiblemente Mapbox o Stadia Maps para mayor rendimiento visual con alto tráfico.
-
----
-
-## Integración con la intranet Django
-
-El portal puede vivir como una **app Django independiente** (`portal_tiendas`) dentro del mismo proyecto:
-
-```
-intranet/
-  portal_tiendas/
-    models.py      # Modelo Tienda
-    views.py       # Vista pública (sin login requerido)
-    urls.py        # /tiendas/
-    templates/
-    static/
-```
-
-La vista pública no pasa por el middleware de autenticación de la intranet. Las vistas del admin sí. Los datos se gestionan desde el mismo Django Admin que el resto de los módulos.
+1. **Base de datos en vez de Excel:** modelo `Tienda` en PostgreSQL con importador validado; el admin de Django mantiene el contenido.
+2. **País primero, luego ciudad,** con formatos de teléfono y dirección por país.
+3. **Filtrar y paginar en el servidor,** con índices en país y ciudad.
+4. **Cercanía real:** distancia con PostGIS y "cerca de mí" opcional.
+5. **Mapa con agrupación de marcadores** (clustering); con 2.000 puntos sueltos no se lee.
+6. **Tiles de un proveedor con contrato:** el servidor público de OpenStreetMap no está pensado para tráfico alto.
+7. **Reglas de limpieza en el importador,** con reporte de filas rechazadas, para no depender de limpieza manual.
